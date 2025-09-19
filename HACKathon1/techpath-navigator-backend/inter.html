@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechPath Navigator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chat-bubble-user {
+            background-color: #3B82F6; /* blue-500 */
+            color: white;
+        }
+        .chat-bubble-bot {
+            background-color: #E5E7EB; /* gray-200 */
+            color: #1F2937; /* gray-800 */
+        }
+        /* Scrollbar styles */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .roadmap-step {
+            cursor: pointer;
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+            transition: all 0.2s ease-in-out;
+        }
+        .roadmap-step:hover {
+            background-color: #e0f2fe;
+            border-color: #7dd3fc;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900">TechPath Navigator</h1>
+            <p class="text-lg text-gray-600 mt-2">Your Personal Guide to a Future in Technology</p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: User Input & Progress -->
+            <div class="lg:col-span-1 space-y-8">
+                <!-- User Details Card -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h2 class="text-2xl font-bold mb-4 border-b pb-2">Your Profile</h2>
+                    <form id="user-details-form" class="space-y-4">
+                        <div>
+                            <label for="course" class="block text-sm font-medium text-gray-700">Current Course/Major</label>
+                            <input type="text" id="course" name="course" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., Computer Science">
+                        </div>
+                        <div>
+                            <label for="field" class="block text-sm font-medium text-gray-700">Desired Tech Field</label>
+                            <select id="field" name="field" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                                <option>Web Development</option>
+                                <option>AI / Machine Learning</option>
+                                <option>Cybersecurity</option>
+                                <option>Cloud Computing</option>
+                                <option>Data Science</option>
+                                <option>Mobile App Development</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Your Interests</label>
+                            <div class="mt-2 grid grid-cols-2 gap-2 text-sm">
+                                <label class="flex items-center"><input type="checkbox" name="interests" value="Frontend" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-2">Frontend</label>
+                                <label class="flex items-center"><input type="checkbox" name="interests" value="Backend" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-2">Backend</label>
+                                <label class="flex items-center"><input type="checkbox" name="interests" value="DevOps" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-2">DevOps</label>
+                                <label class="flex items-center"><input type="checkbox" name="interests" value="UI/UX" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-2">UI/UX</label>
+                                <label class="flex items-center"><input type="checkbox" name="interests" value="Algorithms" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-2">Algorithms</label>
+                                <label class="flex items-center"><input type="checkbox" name="interests" value="Networking" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-2">Networking</label>
+                            </div>
+                        </div>
+                        <div class="space-y-2 pt-2">
+                             <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Generate My Roadmap</button>
+                             <button type="button" id="project-idea-btn" class="w-full bg-emerald-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-emerald-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">✨ Suggest Projects</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Progress Graph Card -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h2 class="text-2xl font-bold mb-4 border-b pb-2">Your Progress</h2>
+                    <p id="progress-message" class="text-gray-500 text-center py-8">Your progress chart will appear here once you generate a roadmap.</p>
+                    <canvas id="progressChart" class="hidden"></canvas>
+                </div>
+            </div>
+
+            <!-- Right Column: Chatbot -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-lg flex flex-col h-[75vh]">
+                 <h2 class="text-2xl font-bold mb-4 border-b pb-2 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M12 8V4H8"/><rect x="4" y="12" width="8" height="8" rx="2"/><path d="M8 12v-2a2 2 0 1 1 4 0v2"/><path d="m12.5 17.5 4-4-4-4"/><path d="m17.5 13.5-4-4 4-4"/></svg>
+                    Chat with Your AI Mentor
+                </h2>
+                <div id="chat-space" class="flex-grow overflow-y-auto pr-2 space-y-4">
+                    <!-- Chat messages will be appended here -->
+                     <div class="flex justify-start">
+                        <div class="chat-bubble-bot p-3 rounded-lg max-w-lg">
+                            Hello! I'm your AI mentor. Please fill out your profile on the left to get a personalized roadmap, or ask me any questions about tech careers!
+                        </div>
+                    </div>
+                </div>
+                 <div id="loading-indicator" class="hidden flex items-center justify-start p-2">
+                    <div class="chat-bubble-bot p-3 rounded-lg flex items-center">
+                        <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Thinking...
+                    </div>
+                </div>
+                <form id="chat-form" class="mt-4 flex items-center">
+                    <input type="text" id="chat-input" class="flex-grow border-gray-300 rounded-l-lg shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="Ask a question..." autocomplete="off">
+                    <button type="submit" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-r-lg hover:bg-blue-700 transition duration-300">Send</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const userDetailsForm = document.getElementById('user-details-form');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const chatSpace = document.getElementById('chat-space');
+        const progressMessage = document.getElementById('progress-message');
+        const progressChartCanvas = document.getElementById('progressChart');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const projectIdeaBtn = document.getElementById('project-idea-btn');
+        let progressChart;
+
+        // --- Gemini API Interaction ---
+        const API_KEY = ""; // Intentionally left blank. The environment will provide it.
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${API_KEY}`;
+
+        async function callGeminiAPI(prompt, systemInstruction) {
+            loadingIndicator.classList.remove('hidden');
+            chatSpace.scrollTop = chatSpace.scrollHeight;
+            try {
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    systemInstruction: {
+                        parts: [{ text: systemInstruction }]
+                    },
+                };
+
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    return candidate.content.parts[0].text;
+                } else {
+                     let errorText = "Sorry, I couldn't generate a response. The model's reply was empty.";
+                    if(result.promptFeedback && result.promptFeedback.blockReason){
+                         errorText += ` Reason: ${result.promptFeedback.blockReason}.`;
+                    }
+                    return errorText;
+                }
+
+            } catch (error) {
+                console.error("Error calling Gemini API:", error);
+                return `Sorry, an error occurred: ${error.message}. Check the console for details.`;
+            } finally {
+                loadingIndicator.classList.add('hidden');
+            }
+        }
+
+        // --- Chat Functionality ---
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userMessage = chatInput.value.trim();
+            if (!userMessage) return;
+
+            appendMessage(userMessage, 'user');
+            chatInput.value = '';
+
+            const systemInstruction = "You are a friendly and knowledgeable tech career mentor for students. Be encouraging and provide clear, actionable advice. Keep responses concise and easy to understand. Use markdown for formatting.";
+            const botResponse = await callGeminiAPI(userMessage, systemInstruction);
+
+            appendMessage(botResponse, 'bot');
+        });
+
+        function appendMessage(message, sender, isHtml = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = `p-3 rounded-lg max-w-lg ${sender === 'user' ? 'chat-bubble-user' : 'chat-bubble-bot'}`;
+            
+            if (isHtml) {
+                bubbleDiv.innerHTML = message;
+            } else {
+                 // Simple markdown to HTML conversion
+                let formattedMessage = message
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Bold
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>') // Italics
+                    .replace(/```([\s\S]*?)```/g, '<pre class="bg-gray-800 text-white p-2 rounded-md my-2"><code>$1</code></pre>') // Code blocks
+                    .replace(/`(.*?)`/g, '<code class="bg-gray-300 text-red-600 px-1 rounded">$1</code>') // Inline code
+                    .replace(/(\n\s*-\s)/g, '<br> &bull; ') // List items
+                    .replace(/\n/g, '<br>'); // Newlines
+                bubbleDiv.innerHTML = formattedMessage;
+            }
+            
+            messageDiv.appendChild(bubbleDiv);
+            chatSpace.appendChild(messageDiv);
+            chatSpace.scrollTop = chatSpace.scrollHeight;
+        }
+
+        // --- NEW FEATURE: Project Idea Generator ---
+        projectIdeaBtn.addEventListener('click', async () => {
+             const formData = new FormData(userDetailsForm);
+            const field = formData.get('field');
+            const interests = formData.getAll('interests').join(', ');
+            
+            if (!field) {
+                appendMessage("Please select your desired tech field first to get relevant project ideas.", 'bot');
+                return;
+            }
+
+            const prompt = `Generate 3 distinct, beginner-friendly project ideas for a student interested in the field of "${field}" with interests in "${interests}". For each project, provide a catchy name, a one-sentence description, and a list of key technologies they would use.`;
+            const systemInstruction = "You are a creative tech project manager, expert in suggesting portfolio-building projects for students. Format the response clearly using markdown with bold headings for each project name.";
+            
+            appendMessage(`Looking for some project ideas in ${field}...`, 'bot');
+            const projectIdeas = await callGeminiAPI(prompt, systemInstruction);
+            appendMessage(projectIdeas, 'bot');
+        });
+
+        // --- Roadmap and Progress Chart Functionality ---
+        userDetailsForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(userDetailsForm);
+            const course = formData.get('course');
+            const field = formData.get('field');
+            const interests = formData.getAll('interests').join(', ');
+
+            const prompt = `Based on the following student profile, create a structured, step-by-step learning roadmap. The roadmap should have exactly 5 distinct stages. Student Profile:\n- Current Course: ${course || 'Not provided'}\n- Desired Tech Field: ${field}\n- Key Interests: ${interests || 'General interest'}\n\nThe response MUST be a JSON object and nothing else. The JSON object should have a single key "roadmap" which is an array of 5 strings. Each string is a stage in the roadmap. For example: {"roadmap": ["Stage 1: ...", "Stage 2: ...", ...]}`;
+            const systemInstruction = "You are an expert curriculum planner for the tech industry. Generate a concise 5-step roadmap based on user input. Output ONLY the JSON object as requested.";
+            
+            appendMessage("Generating your personalized roadmap... this might take a moment.", 'bot');
+            
+            try {
+                const responseText = await callGeminiAPI(prompt, systemInstruction);
+                const jsonString = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
+                const data = JSON.parse(jsonString);
+
+                if (data.roadmap && Array.isArray(data.roadmap) && data.roadmap.length > 0) {
+                    displayRoadmap(data.roadmap);
+                    createProgressChart(data.roadmap);
+                } else {
+                    throw new Error("Invalid roadmap data received.");
+                }
+            } catch (error) {
+                console.error("Failed to parse roadmap:", error);
+                appendMessage("Sorry, I had trouble creating your roadmap. The format I received was unexpected. Please try generating it again.", 'bot');
+            }
+        });
+        
+        function displayRoadmap(roadmap) {
+            let roadmapHtml = "<strong>Here is your personalized roadmap:</strong><br><small>Click on any step to get more details!</small><div class='space-y-2 mt-2'>";
+            roadmap.forEach((stage, index) => {
+                // Use data attributes to store the stage text
+                roadmapHtml += `<div class="roadmap-step p-2 rounded-md" data-step="${stage.replace(/"/g, '&quot;')}"><strong>${index + 1}.</strong> ${stage}</div>`;
+            });
+            roadmapHtml += "</div>";
+            appendMessage(roadmapHtml, 'bot', true);
+        }
+
+        // --- NEW FEATURE: Deeper Dive on Roadmap Steps ---
+        chatSpace.addEventListener('click', async (e) => {
+            const stepElement = e.target.closest('.roadmap-step');
+            if(stepElement && stepElement.dataset.step) {
+                const stepText = stepElement.dataset.step;
+                appendMessage(`Tell me more about: "${stepText}"`, 'user');
+
+                const prompt = `Provide a detailed breakdown for the following learning stage: "${stepText}". Include: 1. Key Concepts to master (as a bulleted list). 2. Recommended Resources (suggest 2-3 specific online courses, books, or documentation). 3. A simple project idea to apply these skills.`;
+                const systemInstruction = "You are a tech education expert. Give detailed, actionable advice on the user's query about a learning step. Use markdown for clear formatting.";
+                
+                const stepDetails = await callGeminiAPI(prompt, systemInstruction);
+                appendMessage(stepDetails, 'bot');
+            }
+        });
+
+
+        function createProgressChart(roadmapStages) {
+            progressMessage.classList.add('hidden');
+            progressChartCanvas.classList.remove('hidden');
+            
+            if (progressChart) {
+                progressChart.destroy();
+            }
+
+            const ctx = progressChartCanvas.getContext('2d');
+            progressChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: roadmapStages.map((_, index) => `Stage ${index + 1}`),
+                    datasets: [{
+                        label: 'Your Progress',
+                        data: [10, 0, 0, 0, 0], // Starting progress
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.6)', 'rgba(209, 213, 219, 0.6)', 'rgba(209, 213, 219, 0.6)', 'rgba(209, 213, 219, 0.6)', 'rgba(209, 213, 219, 0.6)',
+                        ],
+                        borderColor: [
+                            'rgba(59, 130, 246, 1)', 'rgba(156, 163, 175, 1)', 'rgba(156, 163, 175, 1)', 'rgba(156, 163, 175, 1)', 'rgba(156, 163, 175, 1)',
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: true,
+                    scales: { y: { beginAtZero: true, max: 100, ticks: { callback: (value) => value + '%' } } },
+                    plugins: { legend: { display: false }, tooltip: { callbacks: { label: (context) => roadmapStages[context.dataIndex] } } }
+                }
+            });
+             // Example of updating the chart after a delay
+            setTimeout(() => {
+                updateChartProgress(1, 50); // Simulating progress to 50% on stage 2
+            }, 5000);
+        }
+
+        function updateChartProgress(stageIndex, progressPercentage) {
+            if (progressChart && stageIndex < progressChart.data.datasets[0].data.length) {
+                for(let i=0; i<stageIndex; i++) {
+                     progressChart.data.datasets[0].data[i] = 100;
+                     progressChart.data.datasets[0].backgroundColor[i] = 'rgba(59, 130, 246, 0.6)';
+                     progressChart.data.datasets[0].borderColor[i] = 'rgba(59, 130, 246, 1)';
+                }
+                progressChart.data.datasets[0].data[stageIndex] = progressPercentage;
+                progressChart.data.datasets[0].backgroundColor[stageIndex] = 'rgba(59, 130, 246, 0.6)';
+                progressChart.data.datasets[0].borderColor[stageIndex] = 'rgba(59, 130, 246, 1)';
+
+                progressChart.update();
+                appendMessage(`**Progress Update:** You've started Stage ${stageIndex + 1}! Keep up the great work.`, 'bot');
+            }
+        }
+    </script>
+</body>
+</html>
+

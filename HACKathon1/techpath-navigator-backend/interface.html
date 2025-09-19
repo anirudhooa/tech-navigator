@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TechPath Navigator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f7f7f7;
+    }
+    header {
+      text-align: center;
+      padding: 20px;
+    }
+    header h1 {
+      margin: 0;
+      color: #333;
+    }
+    header p {
+      color: #666;
+    }
+    .container {
+      display: flex;
+      justify-content: space-around;
+      margin: 20px;
+      gap: 20px;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      width: 40%;
+    }
+    .card h2 {
+      margin-top: 0;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .interests {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .interests label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    button {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      font-size: 16px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    .blue { background: #2563eb; }
+    .green { background: #10b981; }
+    .chat-box {
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 10px;
+      height: 300px;
+      overflow-y: auto;
+    }
+    .chat-message {
+      background: #e5e7eb;
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 5px;
+    }
+    .chat-input {
+      display: flex;
+      margin-top: 10px;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 8px;
+      border-radius: 5px 0 0 5px;
+      border: 1px solid #ccc;
+    }
+    .chat-input button {
+      border-radius: 0 5px 5px 0;
+      background: #2563eb;
+      color: white;
+    }
+    .progress {
+      margin: 20px;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .progress-bar-container {
+      width: 100%;
+      background: #e5e7eb;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+    .progress-bar {
+      width: 60%; /* Example progress */
+      background: #2563eb;
+      padding: 8px;
+      color: white;
+      text-align: center;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TechPath Navigator</h1>
+    <p>Your Personal Guide to a Future in Technology</p>
+  </header>
+
+  <div class="container">
+    <!-- Profile Section -->
+    <div class="card">
+      <h2>Your Profile</h2>
+      <div class="form-group">
+        <label>Current Course/Major</label>
+        <input type="text" placeholder="e.g., Computer Science">
+      </div>
+      <div class="form-group">
+        <label>Desired Tech Field</label>
+        <select>
+          <option>Web Development</option>
+          <option>Data Science</option>
+          <option>Cyber Security</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Your Interests</label>
+        <div class="interests">
+          <label><input type="checkbox"> Frontend</label>
+          <label><input type="checkbox"> Backend</label>
+          <label><input type="checkbox"> DevOps</label>
+          <label><input type="checkbox"> UI/UX</label>
+          <label><input type="checkbox"> Algorithms</label>
+          <label><input type="checkbox"> Networking</label>
+        </div>
+      </div>
+      <button class="blue">Generate My Roadmap</button>
+      <button class="green">✨ Suggest Projects</button>
+    </div>
+
+    <!-- Chat Section -->
+    <div class="card">
+      <h2>💡 Chat with Your AI Mentor</h2>
+      <div class="chat-box">
+        <div class="chat-message">Hello! I'm your AI mentor. Please fill out your profile on the left to get a personalized roadmap!</div>
+        <div class="chat-message">Sorry, an error occurred: API error! status: 403.</div>
+      </div>
+      <div class="chat-input">
+        <input type="text" placeholder="Ask a question...">
+        <button>Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Section -->
+  <div class="progress">
+    <h2>Your Progress</h2>
+    <p>Your progress chart will appear here once you generate a roadmap.</p>
+    <div class="progress-bar-container">
+      <div class="progress-bar">60% Complete</div>
+    </div>
+  </div>
+</body>
+</html>
